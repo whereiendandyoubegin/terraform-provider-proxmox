@@ -97,11 +97,10 @@ func (r *realmOpenIDResource) Schema(
 				Computed:    true,
 			},
 			"username_claim": schema.StringAttribute{
-				Description: "OpenID claim used to generate the unique username (subject, username, or email).",
-				Optional:    true,
-				Validators: []validator.String{
-					stringvalidator.OneOf("subject", "username", "email"),
-				},
+				Description: "OpenID claim used to generate the unique username. " +
+					"Well-known values are 'subject', 'username', and 'email', but arbitrary claim names are accepted " +
+					"(e.g. 'upn' for ADFS/Azure AD).",
+				Optional: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},

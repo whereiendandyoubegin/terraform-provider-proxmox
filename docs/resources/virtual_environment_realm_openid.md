@@ -70,7 +70,7 @@ resource "proxmox_virtual_environment_realm_openid" "example" {
 - `prompt` (String) Specifies whether the authorization server prompts for reauthentication and/or consent (e.g., 'none', 'login', 'consent', 'select_account').
 - `query_userinfo` (Boolean) Query the OpenID userinfo endpoint for claims. Required when the identity provider does not include claims in the ID token.
 - `scopes` (String) Space-separated list of OpenID scopes to request.
-- `username_claim` (String) OpenID claim used to generate the unique username (subject, username, or email).
+- `username_claim` (String) OpenID claim used to generate the unique username. Well-known values are 'subject', 'username', and 'email', but arbitrary claim names are accepted (e.g. 'upn' for ADFS/Azure AD).
 
 ### Read-Only
 
@@ -100,11 +100,14 @@ The `client_key` is sent to Proxmox and stored securely, but it's never returned
 
 ### Username Claim
 
-The `username_claim` attribute is **fixed after creation** — it cannot be changed once the realm is created. Changing it requires destroying and recreating the realm. Valid values:
+The `username_claim` attribute is **fixed after creation** — it cannot be changed once the realm is created. Changing it requires destroying and recreating the realm.
+
+Any OIDC claim name is accepted. Common values:
 
 - `subject` (default) — Uses the OpenID `sub` claim
 - `username` — Uses the `preferred_username` claim
 - `email` — Uses the `email` claim
+- `upn` — User Principal Name, used with ADFS/Azure AD
 
 Ensure the chosen claim provides unique, stable identifiers for your users.
 

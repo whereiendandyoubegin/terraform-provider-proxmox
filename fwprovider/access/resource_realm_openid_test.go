@@ -16,6 +16,36 @@ import (
 	"github.com/bpg/terraform-provider-proxmox/fwprovider/test"
 )
 
+func TestAccRealmOpenIDUsernameClaim(t *testing.T) {
+	t.Parallel()
+
+	te := test.InitEnvironment(t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: te.AccProviders,
+		Steps: []resource.TestStep{
+			// Verify that arbitrary claim names (e.g. "upn" for ADFS/Azure AD) are accepted.
+			// Previously only "subject", "username", "email" were allowed by the provider validator.
+			{
+				Config: te.RenderConfig(`
+					resource "proxmox_virtual_environment_realm_openid" "test_upn" {
+						realm          = "test-oidc-upn"
+						issuer_url     = "https://accounts.google.com"
+						client_id      = "test-client-id"
+						username_claim = "upn"
+						scopes         = "openid email"
+					}
+				`),
+				Check: test.ResourceAttributes("proxmox_virtual_environment_realm_openid.test_upn", map[string]string{
+					"realm":          "test-oidc-upn",
+					"username_claim": "upn",
+					"scopes":         "openid email",
+				}),
+			},
+		},
+	})
+}
+
 func TestAccRealmOpenID(t *testing.T) {
 	t.Parallel()
 
